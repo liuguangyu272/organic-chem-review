@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "organic-chem-review",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Slide-ordered organic chemistry review with annotated structures and electron-flow mechanisms.",
   "author": {
     "name": "liuguangyu272"
@@ -12,11 +12,11 @@
     "com.openai": {
       "interface": {
         "displayName": "有机化学复习（Chat）",
-        "shortDescription": "按 PPT 逐页复习，直接展示结构、反应位点和电子弯箭，逐题反馈。",
+        "shortDescription": "按 PPT 逐页复习，简洁机理图与合成路线后紧跟逐步解析。",
         "longDescription": "在 Chat 或 Work 中直接调用的有机化学复习插件。教学规则及参考随插件提供；结构执行能力依据当前会话实际可用工具检查。",
         "developerName": "liuguangyu272",
         "defaultPrompt": [
-          "按我的 PPT 页序复习当前知识点，直接展示相关结构；机理在结构上标出电子弯箭、电荷与反应位点，然后只问一道题并等我回答。"
+          "按 PPT 顺序复习，先展示简洁的结构图或路线图，图后逐步讲清电子转移、成键原因和后处理，讲完当前题再问我一道题。"
         ]
       }
     }

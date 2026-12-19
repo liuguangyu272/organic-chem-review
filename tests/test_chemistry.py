@@ -52,7 +52,7 @@ class ChemistryChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             result = run_script('mechanism_tools.py', '--example', 'carbonyl_addition',
-                                '--panel', '1', '--output', folder / 'step')
+                                '--panel', '1', '--view', 'teaching', '--output', folder / 'step')
             self.assertEqual(result.returncode, 0, result.stderr)
             svg = ET.parse(folder / 'step.svg').getroot()
             ns = {'s': 'http://www.w3.org/2000/svg'}
@@ -68,6 +68,16 @@ class ChemistryChecks(unittest.TestCase):
                 self.assertTrue(arrow.get('data-target-object'))
             spec = json.loads((folder / 'step.spec.json').read_text(encoding='utf-8'))
             self.assertEqual(len(spec['panels']), 1)
+            compact = run_script('mechanism_tools.py', '--example', 'carbonyl_addition',
+                                 '--panel', '1', '--no-png', '--output', folder / 'compact')
+            self.assertEqual(compact.returncode, 0, compact.stderr)
+            root = ET.parse(folder / 'compact.svg').getroot()
+            paths = [p for p in root.findall('.//s:path', ns) if p.get('class') == 'mech-arrow']
+            for attr in ('data-source-object', 'data-target-object', 'data-electrons'):
+                self.assertEqual([p.get(attr) for p in paths], [p.get(attr) for p in arrows])
+            self.assertFalse(any('arrow-label' in t.get('class', '') or 'molecule-label' in t.get('class', '')
+                                 for t in root.findall('.//s:text', ns)))
+            self.assertIn('δ+', [t.text for t in root.findall('.//s:text', ns)])
             self.assertNotIn('2. Alkoxide', (folder / 'step.svg').read_text(encoding='utf-8'))
 
     def test_session_probe_actually_renders(self):
@@ -95,7 +105,7 @@ class ChemistryChecks(unittest.TestCase):
         self.assertEqual(built.returncode, 0, built.stderr)
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            archive = ROOT / 'dist/organic-chem-review-chat-v1.3.0.zip'
+            archive = ROOT / 'dist/organic-chem-review-chat-v1.4.0.zip'
             with zipfile.ZipFile(archive) as z:
                 for name in z.namelist():
                     self.assertFalse(Path(name).is_absolute())

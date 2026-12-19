@@ -55,5 +55,5 @@ def build(version):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', default='1.3.0')
+    parser.add_argument('--version', default='1.4.0')
     build(parser.parse_args().version)

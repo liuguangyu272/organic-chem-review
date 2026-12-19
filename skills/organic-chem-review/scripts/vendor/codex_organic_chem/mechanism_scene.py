@@ -342,7 +342,10 @@ def _make_molecules(
     molecules = []
     for index, spec, mol, maps in prepared:
         previous = prior.get(Chem.MolToSmiles(mol))
-        if previous is not None:
+        if spec.get("molfile") and spec.get("depiction", {}).get("keep_coordinates"):
+            # Preserve authored positions, especially H added to a crowded ring.
+            pass
+        elif previous is not None:
             _match_orientation(mol, maps, [previous])
         elif index in facing:
             _face(mol, maps, *facing[index])

@@ -17,7 +17,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 
-def prepare_view(spec, view='teaching', panel=None):
+def prepare_view(spec, view='compact', panel=None):
     """Presentation only: preserve chemistry; optionally reveal one original step."""
     spec = copy.deepcopy(spec)
     if panel is not None:
@@ -25,7 +25,16 @@ def prepare_view(spec, view='teaching', panel=None):
         if not 1 <= panel <= len(panels):
             raise ValueError(f'Panel must be between 1 and {len(panels)}')
         spec['panels'] = [panels[panel - 1]]
-    if view == 'teaching':
+    if view == 'compact':
+        spec.pop('presentation', None)
+        spec['presentation_mode'] = 'publication'
+        layout = spec.setdefault('layout', {})
+        layout.update(show_title=False, show_subtitle=False, show_panel_titles=False,
+                      show_molecule_labels=False, show_arrow_labels=False,
+                      show_partial_charges=True, show_formal_charges=True,
+                      show_notes=False, show_footer=False, show_atom_maps=False,
+                      lone_pair_display='source_only')
+    elif view == 'teaching':
         spec['presentation_mode'] = 'teaching'
         spec.pop('presentation', None)
         layout = spec.setdefault('layout', {})
@@ -108,8 +117,8 @@ def main():
     png.add_argument('--png', dest='png', action='store_true', default=True,
                      help='Render an inline PNG preview (default)')
     png.add_argument('--no-png', dest='png', action='store_false', help='Skip PNG for validation/batch use')
-    parser.add_argument('--view', choices=['teaching', 'source'], default='teaching',
-                        help='Show teaching annotations by default; source preserves supplied display settings')
+    parser.add_argument('--view', choices=['compact', 'teaching', 'source'], default='compact',
+                        help='Compact electron flow for chat, expanded teaching labels, or source layout')
     parser.add_argument('--panel', type=int, help='Show only this 1-based step, without revealing later steps')
     args = parser.parse_args()
     base = Path(__file__).resolve().parent
