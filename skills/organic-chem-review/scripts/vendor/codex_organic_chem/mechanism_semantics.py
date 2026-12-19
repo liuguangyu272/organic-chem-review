@@ -102,6 +102,7 @@ def _state(entries: list, errors: list[str]) -> dict:
             inventory[("H", 0)] += h
             atoms[n] = {
                 "symbol": atom.GetSymbol(),
+                "aromatic": atom.GetIsAromatic(),
                 "isotope": atom.GetIsotope(),
                 "charge": atom.GetFormalCharge(),
                 "hydrogens": h,
@@ -130,10 +131,6 @@ def _state(entries: list, errors: list[str]) -> dict:
                 "I",
             }:
                 unsupported.append("metal/unsupported element electron bookkeeping")
-            if atom.GetIsAromatic():
-                unsupported.append(
-                    "aromatic electron replay (supply an explicit localized model)"
-                )
         for bond in mol.GetBonds():
             key = tuple(
                 sorted(
@@ -242,6 +239,9 @@ def _replay(
             )
             if any(type(n) is not int or n not in atoms for n in (*src, *dst)):
                 raise ValueError("anchor atom map absent from starting state")
+            if any(atoms[n]["aromatic"] for n in (*src, *dst)):
+                unsupported.append("arrow touches aromatic atom or bond")
+                continue
             if len(src) == 2 and src not in bonds:
                 raise ValueError(f"source bond {src} does not exist in starting state")
             for ns, hint in ((src, "from_molecule_index"), (dst, "to_molecule_index")):
@@ -315,7 +315,9 @@ def _replay(
     predicted_bonds = {
         k: bonds.get(k, 0) + bond_delta[k] for k in bonds.keys() | bond_delta.keys()
     }
-    if any(order < 0 or order != int(order) for order in predicted_bonds.values()):
+    if any(order < 0 or order != int(order) for k, order in predicted_bonds.items()
+           if not (order == bonds.get(k) == 1.5 and not bond_delta[k]
+                   and all(atoms[n]["aromatic"] for n in k))):
         errors.append(
             "electron moves leave a negative/fractional bond order; homolysis requires paired fishhooks"
         )
@@ -484,6 +486,17 @@ def validate_semantics(spec: dict[str, Any]) -> dict[str, Any]:
                 previous_after = after
                 unsupported.extend(before["unsupported"] + after["unsupported"])
                 left, right = before["atoms"], after["atoms"]
+                # Opt-in only for neutral, unchanged carbon rings outside the reaction center.
+                aromatic = {n for n, atom in left.items() if atom["aromatic"]}
+                other = {n for n, atom in right.items() if atom["aromatic"]}
+                if aromatic or other:
+                    def ring_bonds(state):
+                        return {k: v for k, v in state["bonds"].items() if aromatic.intersection(k)}
+                    if (aromatic != other or panel.get("spectator_aromatic_maps") != sorted(aromatic)
+                            or ring_bonds(before) != ring_bonds(after)
+                            or any(a["symbol"] != "C" or a["charge"] or a["radicals"]
+                                   for state in (left, right) for n, a in state.items() if n in aromatic)):
+                        unsupported.append("aromatic electron replay (supply an explicit localized model)")
                 if left.keys() != right.keys():
                     errors.append("atom maps are not conserved between states")
                 for n in left.keys() & right.keys():

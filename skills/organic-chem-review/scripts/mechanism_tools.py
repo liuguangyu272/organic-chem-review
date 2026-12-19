@@ -46,6 +46,19 @@ def prepare_view(spec, view='compact', panel=None):
     return spec
 
 
+def study_colors(svg, spec):
+    """Emphasize electron paths and explicitly selected reagents without moving atoms."""
+    import re
+    for i, panel in enumerate(spec['panels'], 1):
+        for j, mol in enumerate(panel['molecules'], 1):
+            if not mol.get('depiction', {}).get('accent'):
+                continue
+            # Limit recoloring to this molecule's RDKit drawing group.
+            pattern = rf"<g id='p{i}:m{j}' class='mechanism-molecule'.*?</g></g>"
+            svg = re.sub(pattern, lambda m: m.group().replace('#000000', '#087862'), svg, flags=re.S)
+    return svg.replace('</style>', '.mech-arrow,.electron-head{stroke:#bd2349;stroke-width:1.35}</style>', 1)
+
+
 def make_png(svg_path, png_path):
     """Prefer a local converter, then isolated headless Chromium; no personal profile."""
     root = ET.parse(svg_path).getroot()
@@ -157,7 +170,8 @@ def main():
         print(json.dumps({'status': 'layout_blocked', 'checks': str(checks.resolve()),
                           'issues': result['publication_checks']['blocking_issues']}, ensure_ascii=False))
         return 2
-    files = [save('.svg', result['svg']), save('.spec.json', spec),
+    svg = result['svg'] if args.view == 'source' else study_colors(result['svg'], spec)
+    files = [save('.svg', svg), save('.spec.json', spec),
              save('.trace.json', result['mechanism_trace']), save('.cdxml', result['cdxml']), checks]
     warnings = list(result.get('warnings', []))
     if args.png:

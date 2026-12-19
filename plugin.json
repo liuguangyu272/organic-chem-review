@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "organic-chem-review",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Slide-ordered organic chemistry review with annotated structures and electron-flow mechanisms.",
   "author": {
     "name": "liuguangyu272"

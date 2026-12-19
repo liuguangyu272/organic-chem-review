@@ -39,6 +39,31 @@ def structure_image(smiles, index):
     return image.crop(bounds)
 
 
+def product_image(main, byproducts, step):
+    """Append the explicitly requested coproducts for this arrow only."""
+    if not isinstance(byproducts, list):
+        raise ValueError(f'byproducts at step {step} must be an array of SMILES strings')
+    if not byproducts:
+        return main
+    parts = [main] + [structure_image(s, f'{step} byproduct {i}')
+                      for i, s in enumerate(byproducts, 1)]
+    gap = 68
+    width = sum(part.width for part in parts) + gap * len(byproducts)
+    height = max(32, *(part.height for part in parts))
+    image = Image.new('RGB', (width, height), 'white')
+    draw = ImageDraw.Draw(image)
+    x, y = 0, height // 2
+    for i, part in enumerate(parts):
+        if i:
+            cx = x + gap // 2
+            draw.line((cx - 10, y, cx + 10, y), fill='black', width=3)
+            draw.line((cx, y - 10, cx, y + 10), fill='black', width=3)
+            x += gap
+        image.paste(part, (x, y - part.height // 2))
+        x += part.width
+    return image
+
+
 def condition_fonts(extra_font):
     fonts = [ImageFont.truetype(str(extra_font), 26)] if extra_font else []
     for name in ('segoeui.ttf', 'DejaVuSans.ttf', '/System/Library/Fonts/Helvetica.ttc',
@@ -100,7 +125,12 @@ def render_route(data, per_row=2, font=None):
         raise ValueError('Supply 2 to 21 structures in forward order')
     if not isinstance(conditions, list) or len(conditions) != len(structures) - 1:
         raise ValueError('Supply exactly one condition per step')
+    byproducts = data.get('byproducts', [[] for _ in conditions])
+    if not isinstance(byproducts, list) or len(byproducts) != len(conditions):
+        raise ValueError('Supply exactly one byproducts array per step, using [] for none')
     molecules = [structure_image(s, i) for i, s in enumerate(structures, 1)]
+    products = [product_image(molecules[i], extra, i)
+                for i, extra in enumerate(byproducts, 1)]
     fonts = condition_fonts(font)
     labels = [condition_image(c, fonts) for c in conditions]
     rows = []
@@ -109,12 +139,15 @@ def render_route(data, per_row=2, font=None):
         width = molecules[start].width
         end = start
         while end < min(start + per_row, len(labels)):
-            step_width = labels[end].width + 64 + molecules[end + 1].width
+            step_width = labels[end].width + 64 + products[end].width
             if end > start and width + step_width > 1480:
                 break
             width += step_width
             end += 1
-        half_height = max(m.height for m in molecules[start:end + 1]) // 2 + 1
+            # Start the next row with only the main product, never a coproduct.
+            if byproducts[end - 1]:
+                break
+        half_height = max(m.height for m in [molecules[start], *products[start:end]]) // 2 + 1
         below = max(half_height, max(label.height - 46 for label in labels[start:end]))
         rows.append((start, end, width, max(half_height, 50), below))
         start = end
@@ -127,7 +160,7 @@ def render_route(data, per_row=2, font=None):
     for start, end, width, above, below in rows:
         x, y = (image.width - width) // 2, top + above
         for index in range(start, end + 1):
-            molecule = molecules[index]
+            molecule = molecules[index] if index == start else products[index - 1]
             image.paste(molecule, (x, y - molecule.height // 2))
             if index == end:
                 break

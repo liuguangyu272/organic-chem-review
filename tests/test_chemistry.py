@@ -24,6 +24,55 @@ def run_script(name, *args):
 
 
 class ChemistryChecks(unittest.TestCase):
+    def test_study_views_escape_and_pair_diagrams(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            Image.new('RGB', (350,150), 'white').save(root/'a.png')
+            step = dict(png='a.png', title='C–C', why='A < B')
+            lesson = dict(title='test', intro='start', summary='end', steps=[step]*5)
+            (root/'in.json').write_text(json.dumps(dict(title='<test>', lessons=[lesson])))
+            task = run_script('study_view.py', '--input', root/'in.json', '--output', root/'out.html')
+            self.assertEqual(task.returncode,0,task.stderr)
+            page = (root/'out.html').read_text(encoding='utf8')
+            self.assertEqual(page.count('</figure><p>A &lt; B</p>'),5)
+            self.assertNotIn('<test>',page)
+            self.assertTrue((root/'out-overview-1.png').is_file())
+
+    def test_route_coproduct(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            data = dict(structures=['CC(=O)C(=O)O','CC=O'], conditions=['Δ'])
+            sizes = []
+            for extra in ([[]],[['O=C=O']],[]):
+                data['byproducts'] = extra
+                (root/'in.json').write_text(json.dumps(data))
+                task = run_script('render_route.py','--input',root/'in.json','--output',root/'out')
+                if extra:
+                    self.assertEqual(task.returncode,0,task.stderr)
+                    with Image.open(root/'out.png') as im:
+                        sizes.append(im.width)
+                else:
+                    self.assertNotEqual(task.returncode,0)
+            self.assertGreater(sizes[1],sizes[0])
+
+    def test_spectator_ring_is_opt_in_and_cannot_take_arrows(self):
+        from codex_organic_chem.mechanism_semantics import validate_semantics
+        spec = json.loads((SKILL/'assets/mechanisms/sn2.json').read_text(encoding='utf8'))
+        p = spec['panels'][0]
+        ring = '[c:5]1[cH:6][cH:7][cH:8][cH:9][cH:10]1'
+        p['molecules'][1]['smiles'] = '[Br:3][CH2:2]'+ring
+        p['molecules'][2]['smiles'] = '[OH:1][CH2:2]'+ring
+        for k in ('starting_state','expected_state'):
+            p[k].pop('reaction_smiles',None)
+        self.assertNotEqual(validate_semantics(spec)['status'],'valid')
+        p['spectator_aromatic_maps'] = list(range(5,11))
+        self.assertEqual(validate_semantics(spec)['status'],'valid')
+        p['arrows'][0]['to_atom_map'] = 5
+        self.assertNotEqual(validate_semantics(spec)['status'],'valid')
+        p['arrows'][0]['to_atom_map'] = 2
+        p['molecules'][2]['smiles'] = '[OH:1][CH2:2]'+ring.replace('[c:5]','[c:6]').replace('[cH:6]','[cH:5]')
+        self.assertNotEqual(validate_semantics(spec)['status'],'valid')
+
     def test_mapped_annotations_preserve_structure_and_reject_missing_bonds(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
@@ -105,7 +154,7 @@ class ChemistryChecks(unittest.TestCase):
         self.assertEqual(built.returncode, 0, built.stderr)
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            archive = ROOT / 'dist/organic-chem-review-chat-v1.4.0.zip'
+            archive = ROOT / 'dist/organic-chem-review-chat-v1.5.0.zip'
             with zipfile.ZipFile(archive) as z:
                 for name in z.namelist():
                     self.assertFalse(Path(name).is_absolute())

@@ -16,6 +16,10 @@
 - **结构生成**：SMILES → RDKit 校验 → SVG/PNG，保留电荷和已指定的立体信息。
 - **显式分步机理**：根据已给出的中间体与原子映射，检查电子流、键级、电荷和守恒，再渲染弯箭。
 
+## v1.5 · 总图与分步讲解
+
+新增[离线图解工具](skills/organic-chem-review/references/study-view.md)，支持总图、分步图文、放大保存与自测。红色弯箭表示电子移动，青绿色用于条件和指定试剂。合成路线支持逐步标出副产物。
+
 ## v1.4 · 机理与合成路线
 
 默认把分步机理图中的长说明移到每幅图下，保留电子弯箭与电荷。用 `--view teaching` 可展开图内标注。[合成路线工具](skills/organic-chem-review/references/synthesis-route.md) 按指定结构生成带条件的键线式路线。[图后讲解示例](skills/organic-chem-review/references/explain-reactions.md) 展示如何逐步解释电子流和试剂选择。
@@ -30,7 +34,7 @@
 
 ## 普通 Chat：会话附件入口
 
-从 [Release](https://github.com/liuguangyu272/organic-chem-review/releases/latest) 下载 **`CHAT_START.md` 和 `organic-chem-review-chat-v1.4.0.zip`**，与 PPT 一起上传到普通 Chat，发送：
+从 [Release](https://github.com/liuguangyu272/organic-chem-review/releases/latest) 下载 **`CHAT_START.md` 和 `organic-chem-review-chat-v1.5.0.zip`**，与 PPT 一起上传到普通 Chat，发送：
 
 ```text
 按 CHAT_START.md 开始，从我指定的 PPT 页开始。
