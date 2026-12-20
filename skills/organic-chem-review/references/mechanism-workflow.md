@@ -1,5 +1,7 @@
 # B 版分步机理工具
 
+新题先按 [默认图解](reaction-book.md) 交付。本页用于底层绘图、核查及旧素材兼容。
+
 本 skill 附带 `scripts/mechanism_tools.py` 和选取自 [Codex Organic Chemistry Assistant](https://github.com/LaoZhong-Mihari/codex-organic-chem) 的机理模块。源码在 `scripts/vendor`，MIT 许可、上游提交与改动范围见该目录的 `LICENSE` 和 `provenance.json`。不依赖另一个已安装 skill、MCP 服务或外部编辑器；未包含商业编辑器或识图模型。
 
 ## 适用范围

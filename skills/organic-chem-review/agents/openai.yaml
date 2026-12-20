@@ -1,4 +1,4 @@
 interface:
-  display_name: "有机化学复习搭子"
-  short_description: "按课件顺序复习有机化学，简洁机理图和合成路线后逐步解释成键与选择性"
-  default_prompt: "用 $organic-chem-review 按 PPT 顺序复习，先展示简洁的结构图或路线图，图后逐步讲清电子转移、成键原因和后处理，讲完当前题再问我一道题。"
+  display_name: "有机化学复习"
+  short_description: "按课件顺序复习，机理图分步切换，合成题对照逆推与正向路线"
+  default_prompt: "用 $organic-chem-review 按课件复习，默认生成双视图机理图或双排合成路线，图后逐步解释。"

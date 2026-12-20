@@ -1,0 +1,11 @@
+[
+  {
+    "kind":"机理","name":"羰基加成","title":"Cyanohydrin formation","q":"甲醛如何与 HCN 形成氰醇？","intro":"先形成碳碳键，再进行质子转移。","body":["CN⁻ 的碳进攻甲醛的羰基碳，羰基 π 电子移给氧。","醇盐从 HCN 得到质子，生成羟基乙腈并再生 CN⁻。"],
+    "spec":"mechanisms/carbonyl_addition.json",
+    "steps":[["Carbon attack","负电荷从氰基碳转移至氧。","",1],["Proton transfer","HCN 是质子供体。","",2]]
+  },
+  {
+    "kind":"合成","name":"丙酸合成","title":"Propanoic acid from bromoethane","q":"怎样由溴乙烷增碳制丙酸？","intro":"逆推时把羧基还原到腈基，再断开乙基与腈碳之间的键。","body":["氰离子的碳端进攻一级卤代烃，生成丙腈。","酸性水解经丙酰胺生成丙酸，新增的碳成为羧基碳。"],
+    "route":{"structures":["CCBr","CCC#N","CCC(=O)O"],"conditions":["NaCN, EtOH","H₃O⁺, Δ"],"retro":[2,1,0],"hints":["CO₂H → CN","C–CN"]}
+  }
+]

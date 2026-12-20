@@ -1,5 +1,9 @@
 # 有机化学复习搭子 · Organic Chemistry Review
 
+## 默认图解 · 1.6.0
+
+机理题默认显示连续电子弯箭总图，可切换带注释的分步图。合成题上排逆推、下排正向合成。支持离线放大、SVG 和 PNG 导出。[运行示例](skills/organic-chem-review/references/reaction-book.md)。安装时只选插件或独立技能其中一种，避免重复入口。
+
 [English](README.en.md) · [下载技能包](https://github.com/liuguangyu272/organic-chem-review/releases/latest) · [技能规则](skills/organic-chem-review/SKILL.md)
 
 面向本科生的有机化学 Agent Skill：**按 PPT 页序讲解，用代码生成结构式与分步机理，通过逐题问答和错题变式检验理解。** 默认中文，英文术语首次解释。
@@ -34,7 +38,7 @@
 
 ## 普通 Chat：会话附件入口
 
-从 [Release](https://github.com/liuguangyu272/organic-chem-review/releases/latest) 下载 **`CHAT_START.md` 和 `organic-chem-review-chat-v1.5.0.zip`**，与 PPT 一起上传到普通 Chat，发送：
+从 [Release](https://github.com/liuguangyu272/organic-chem-review/releases/latest) 下载 **`CHAT_START.md` 和 `organic-chem-review-chat-v1.6.0.zip`**，与 PPT 一起上传到普通 Chat，发送：
 
 ```text
 按 CHAT_START.md 开始，从我指定的 PPT 页开始。

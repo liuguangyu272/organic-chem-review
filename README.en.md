@@ -1,5 +1,9 @@
 # Organic Chemistry Review
 
+## Default diagrams · 1.6.0
+
+Mechanisms open as continuous electron-flow diagrams with a step view. Syntheses pair retrosynthesis with a forward route. [Offline viewer and export](skills/organic-chem-review/references/reaction-book.md). Install either the plugin or the standalone skill to avoid duplicate entries.
+
 [中文](README.md) · [Download a skill bundle](https://github.com/liuguangyu272/organic-chem-review/releases/latest)
 
 An undergraduate organic chemistry Agent Skill combining **slide-ordered tutoring, active recall, targeted error review, and code-generated molecular and mechanism diagrams**. Chinese is the default teaching language; users can request English.
@@ -26,7 +30,7 @@ The root `plugin.json` and `skills/` also provide native plugin source. Account 
 
 ## Ordinary Chat: session attachments
 
-Download `CHAT_START.md` and `organic-chem-review-chat-v1.5.0.zip` from the latest release. Attach both and your slides, then explicitly ask the assistant to follow `CHAT_START.md`. Ask for English if preferred.
+Download `CHAT_START.md` and `organic-chem-review-chat-v1.6.0.zip` from the latest release. Attach both and your slides, then explicitly ask the assistant to follow `CHAT_START.md`. Ask for English if preferred.
 
 The standalone document provides slide order, feedback and one-question-at-a-time review. If that chat can execute Python, it should extract the archive, load the full instructions and run `session_probe.py` before claiming working chemistry tools. Without execution or dependencies, it must disclose that limitation and can still provide the tutoring workflow. Uploading files does not enable tools, install an account-wide skill, or synchronize a local environment. If the upload surface rejects ZIPs, use the standalone instructions and the capabilities actually present.
 
