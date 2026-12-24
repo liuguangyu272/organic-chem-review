@@ -1,6 +1,6 @@
 # 有机化学复习搭子 · Organic Chemistry Review
 
-## 主动配图 · 1.6.1
+## 主动配图 · 1.6.2
 
 讲解和追问默认先显示实际图片，再指图解释。内置 11 组例图可在没有 RDKit 时使用。普通 Chat 请把附件包添加到当前会话并明确要求读取包内 CHAT_START.md。[运行方法与限制](skills/organic-chem-review/references/inline-figures.md)
 
@@ -40,7 +40,7 @@
 
 ## 普通 Chat：会话附件入口
 
-从 [Release](https://github.com/liuguangyu272/organic-chem-review/releases/latest) 下载 **`CHAT_START.md` 和 `organic-chem-review-chat-v1.6.1.zip`**，与 PPT 一起上传到普通 Chat，发送：
+从 [Release](https://github.com/liuguangyu272/organic-chem-review/releases/latest) 下载 **`CHAT_START.md` 和 `organic-chem-review-chat-v1.6.2.zip`**，与 PPT 一起上传到普通 Chat，发送：
 
 ```text
 按 CHAT_START.md 开始，从我指定的 PPT 页开始。

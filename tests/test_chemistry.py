@@ -154,7 +154,7 @@ class ChemistryChecks(unittest.TestCase):
         self.assertEqual(built.returncode, 0, built.stderr)
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            archive = ROOT / 'dist/organic-chem-review-chat-v1.6.1.zip'
+            archive = ROOT / 'dist/organic-chem-review-chat-v1.6.2.zip'
             with zipfile.ZipFile(archive) as z:
                 for name in z.namelist():
                     self.assertFalse(Path(name).is_absolute())
