@@ -3,6 +3,9 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from io import StringIO
+from PIL import Image
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/organic-chem-review"
 sys.path.insert(0, str(SKILL / "scripts"))
@@ -13,7 +16,17 @@ class ReactionBookTests(unittest.TestCase):
     def test_offline_examples(self):
         with tempfile.TemporaryDirectory() as d:
             output = Path(d) / "lesson.html"
-            book.build(SKILL / "assets/reaction-book.json", output)
+
+            def convert(svg, png):
+                Image.new("RGB", (2, 2), "white").save(png)
+
+            with patch.object(book, "make_png", side_effect=convert) as mock:
+                report = book.build(SKILL / "assets/reaction-book.json", output)
+            self.assertEqual(mock.call_count, 3)
+            self.assertEqual(report["status"], "ok")
+            self.assertEqual(len(report["previews"]), 3)
+            for item in report["previews"]:
+                self.assertTrue(Path(item["png"]).is_file())
             self.assertEqual(
                 output.read_text(encoding="utf8").count("data:image/svg+xml;base64,"), 3
             )
@@ -51,3 +64,42 @@ class ReactionBookTests(unittest.TestCase):
                 [({"name": "</script><script>bad"}, [book.svg(12, 12, "")])], dest
             )
             self.assertNotIn("</script><script>bad", dest.read_text(encoding="utf8"))
+
+    def test_preview_failures_cannot_reuse_old_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            svg = Path(directory) / "old.svg"
+            png = svg.with_suffix(".png")
+            for outcome in ["converter unavailable", None, RuntimeError("crashed")]:
+                with self.subTest(outcome=outcome):
+                    Image.new("RGB", (2, 2)).save(png)
+                    with patch.object(book, "make_png", side_effect=[outcome]):
+                        entry = book.preview(svg)
+                    self.assertEqual(entry["status"], "failed")
+                    self.assertIsNone(entry["png"])
+                    self.assertTrue(entry["reason"])
+                    self.assertFalse(png.exists())
+
+    def test_cli_preview_options(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "lesson.html"
+            source = Path(directory) / "route.json"
+            items = json.loads((SKILL / "assets/reaction-book.json").read_text("utf8"))
+            source.write_text(json.dumps([items[1]]), "utf8")
+            args = ["--input", str(source), "--output", str(output)]
+            for flags in [[], ["--png"], ["--no-png"]]:
+                enabled = flags != ["--no-png"]
+                with self.subTest(flags=flags), patch.object(
+                    book, "make_png", return_value="No converter"
+                ) as mock, patch("sys.stdout", new_callable=StringIO) as stream:
+                    self.assertEqual(book.main(args + flags), int(enabled))
+                    report = json.loads(stream.getvalue())
+                    self.assertEqual(mock.called, enabled)
+                    self.assertEqual(report["png_requested"], enabled)
+                    self.assertTrue(output.is_file())
+                    if enabled:
+                        self.assertEqual(report["status"], "preview_failed")
+                        self.assertEqual(
+                            report["previews"][0]["reason"], "No converter"
+                        )
+                    else:
+                        self.assertEqual(report["previews"], [])

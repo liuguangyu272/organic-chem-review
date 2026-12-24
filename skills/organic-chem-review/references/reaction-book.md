@@ -1,8 +1,8 @@
 # 默认图解
 
-从技能根目录运行下列命令。示例包含机理、合成各一道，生成自包含网页和单独的矢量图。加上 --png 可同时生成聊天预览。
+从技能根目录运行下列命令。示例包含机理、合成各一道，生成自包含网页和单独的矢量图。默认同时生成 PNG。读取 previews 中成功的 png 路径，核对实际图片后嵌入聊天。仅后台检查可用 --no-png。
 
-    python scripts/reaction_book.py --input assets/reaction-book.json --output work/book.html --png
+    python scripts/reaction_book.py --input assets/reaction-book.json --output work/book.html
 
 ## 题目数据
 

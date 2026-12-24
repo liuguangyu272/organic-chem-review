@@ -1,4 +1,4 @@
 interface:
   display_name: "有机化学复习"
   short_description: "按课件顺序复习，机理图分步切换，合成题对照逆推与正向路线"
-  default_prompt: "用 $organic-chem-review 按课件复习，默认生成双视图机理图或双排合成路线，图后逐步解释。"
+  default_prompt: "用 $organic-chem-review 复习。讲有机化学时主动配图，正文先展示与本题匹配的结构图或反应图，紧接着指图解释。追问也按此执行。缺 RDKit 时先查内置例图和替代绘图工具。"

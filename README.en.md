@@ -1,6 +1,8 @@
 # Organic Chemistry Review
 
-## Default diagrams · 1.6.0
+## Default diagrams · 1.6.1
+
+PNG previews are on by default. Eleven pre-rendered examples can be used without RDKit. Read the [inline illustration guide](skills/organic-chem-review/references/inline-figures.md).
 
 Mechanisms open as continuous electron-flow diagrams with a step view. Syntheses pair retrosynthesis with a forward route. [Offline viewer and export](skills/organic-chem-review/references/reaction-book.md). Install either the plugin or the standalone skill to avoid duplicate entries.
 
@@ -30,7 +32,7 @@ The root `plugin.json` and `skills/` also provide native plugin source. Account 
 
 ## Ordinary Chat: session attachments
 
-Download `CHAT_START.md` and `organic-chem-review-chat-v1.6.0.zip` from the latest release. Attach both and your slides, then explicitly ask the assistant to follow `CHAT_START.md`. Ask for English if preferred.
+Download `CHAT_START.md` and `organic-chem-review-chat-v1.6.1.zip` from the latest release. Attach both and your slides, then explicitly ask the assistant to follow `CHAT_START.md`. Ask for English if preferred.
 
 The standalone document provides slide order, feedback and one-question-at-a-time review. If that chat can execute Python, it should extract the archive, load the full instructions and run `session_probe.py` before claiming working chemistry tools. Without execution or dependencies, it must disclose that limitation and can still provide the tutoring workflow. Uploading files does not enable tools, install an account-wide skill, or synchronize a local environment. If the upload surface rejects ZIPs, use the standalone instructions and the capabilities actually present.
 

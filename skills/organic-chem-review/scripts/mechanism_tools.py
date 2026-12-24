@@ -61,6 +61,9 @@ def study_colors(svg, spec):
 
 def make_png(svg_path, png_path):
     """Prefer a local converter, then isolated headless Chromium; no personal profile."""
+    from io import BytesIO
+    from PIL import Image
+
     root = ET.parse(svg_path).getroot()
     viewbox = root.get('viewBox', '').replace(',', ' ').split()
     def dimension(name, fallback):
@@ -71,14 +74,41 @@ def make_png(svg_path, png_path):
             return max(1, math.ceil(float(fallback)))
     width = dimension('width', viewbox[2] if len(viewbox) == 4 else 1000)
     height = dimension('height', viewbox[3] if len(viewbox) == 4 else 600)
-    try:
+    size = (width * 2, height * 2)
+    content = svg_path.read_text(encoding='utf-8')
+
+    def cairo():
         import cairosvg
-        content = svg_path.read_text(encoding='utf-8')
-        cairosvg.svg2png(bytestring=content.encode('utf-8'), write_to=str(png_path),
-                        output_width=width * 2, output_height=height * 2)
+        return cairosvg.svg2png(bytestring=content.encode('utf-8'),
+                               output_width=size[0], output_height=size[1])
+
+    def resvg():
+        import resvg_py
+        return resvg_py.svg_to_bytes(svg_string=content, width=size[0], height=size[1])
+
+    def usable(image):
+        if image.size != size:
+            return False
+        # A transparent image can contain invisible RGB values. Check the
+        # actual appearance on the white paper used by the study sheets.
+        paper = Image.new('RGB', size, 'white')
+        rgba = image.convert('RGBA')
+        paper.paste(rgba, mask=rgba.getchannel('A'))
+        return any(lo != hi for lo, hi in paper.getextrema())
+
+    # resvg supports nested viewport clipping and system font fallback.
+    nested = any(e is not root and e.tag.rsplit('}', 1)[-1] == 'svg' for e in root.iter())
+    chinese = any('\u3400' <= ch <= '\u9fff' for ch in ''.join(root.itertext()))
+    for convert in ((resvg, cairo) if nested or chinese else (cairo, resvg)):
+        try:
+            data = convert()
+            with Image.open(BytesIO(data), formats=['PNG']) as image:
+                if not usable(image):
+                    continue
+        except (ImportError, OSError, ValueError, TypeError, RuntimeError, SyntaxError):
+            continue
+        Path(png_path).write_bytes(data)
         return None
-    except (ImportError, OSError, ValueError):
-        pass
     candidates = [shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome', 'msedge')]
     for variable in ('PROGRAMFILES(X86)', 'PROGRAMFILES', 'LOCALAPPDATA'):
         browser_root = os.environ.get(variable)
@@ -87,7 +117,7 @@ def make_png(svg_path, png_path):
                                str(Path(browser_root) / 'Google/Chrome/Application/chrome.exe')])
     browser = next((p for p in candidates if p and Path(p).is_file()), None)
     if not browser:
-        return 'PNG preview unavailable: no local Chromium/Edge/Chrome; SVG was generated.'
+        return 'PNG preview unavailable: install resvg-py or CairoSVG, or use local Chromium. SVG was generated.'
     with tempfile.TemporaryDirectory(prefix='organic-chem-preview-') as profile:
         try:
             # A browser enforces a minimum viewport. An exact-sized SVG in a
@@ -109,11 +139,13 @@ def make_png(svg_path, png_path):
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
             if result.returncode or not screenshot.is_file():
                 return 'PNG preview failed; the SVG and validation record remain available.'
-            from PIL import Image
             with Image.open(screenshot) as preview:
                 if preview.width < width * 2 or preview.height < height * 2:
                     return 'PNG preview failed: screenshot smaller than the figure.'
-                preview.crop((0, 0, width * 2, height * 2)).save(png_path)
+                cropped = preview.crop((0, 0, *size))
+                if not usable(cropped):
+                    return 'PNG preview failed: blank screenshot. SVG was generated.'
+                cropped.save(png_path)
         except (OSError, subprocess.TimeoutExpired) as exc:
             return f'PNG preview unavailable: {exc}'
     return None

@@ -1,6 +1,7 @@
 from pathlib import Path
 import re, base64, json, html
 import argparse, sys, textwrap
+from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 from mechanism_tools import prepare_view, study_colors, make_png
 from synthesis_svg import render
@@ -159,7 +160,38 @@ def page(lessons, output):
     )
 
 
-def build(source, output, png=False):
+def preview(svg_path):
+    target = svg_path.with_suffix(".png")
+    try:
+        target.unlink(missing_ok=True)
+        from PIL import Image
+
+        with TemporaryDirectory(dir=target.parent) as folder:
+            candidate = Path(folder) / target.name
+            warning = make_png(svg_path, candidate)
+            if warning:
+                raise ValueError(warning)
+            if not candidate.is_file():
+                raise ValueError("Converter did not produce a PNG")
+            with Image.open(candidate, formats=["PNG"]) as image:
+                image.verify()
+            candidate.replace(target)
+    except Exception as exc:
+        return {
+            "svg": str(svg_path.resolve()),
+            "status": "failed",
+            "png": None,
+            "reason": str(exc) or type(exc).__name__,
+        }
+    return {
+        "svg": str(svg_path.resolve()),
+        "status": "ok",
+        "png": str(target.resolve()),
+    }
+
+
+def build(source, output, png=True):
+    previews = []
     items = json.loads(source.read_text(encoding="utf-8-sig"))
     lessons = []
     for i, item in enumerate(items, 1):
@@ -204,19 +236,35 @@ def build(source, output, png=False):
             )
             dest.write_text(s, encoding="utf8")
             if png:
-                warning = make_png(dest, dest.with_suffix(".png"))
-                if warning:
-                    print(warning, file=sys.stderr)
+                previews.append(preview(dest))
         lessons.append((item, images))
     page(lessons, output)
+    failed = any(item["status"] == "failed" for item in previews)
+    return {
+        "status": "preview_failed" if failed else "ok",
+        "html": str(output.resolve()),
+        "png_requested": png,
+        "previews": previews,
+    }
 
 
-if __name__ == "__main__":
+def main(argv=None):
     cli = argparse.ArgumentParser(
         description="Render checked mechanisms and two-row synthesis plans."
     )
     cli.add_argument("--input", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
-    cli.add_argument("--png", action="store_true")
-    args = cli.parse_args()
-    build(args.input, args.output, args.png)
+    cli.add_argument(
+        "--png",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Generate PNG previews (default: enabled)",
+    )
+    args = cli.parse_args(argv)
+    report = build(args.input, args.output, args.png)
+    print(json.dumps(report, ensure_ascii=False))
+    return 0 if report["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
